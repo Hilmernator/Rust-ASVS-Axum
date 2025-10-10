@@ -25,8 +25,8 @@ export function ExportView() {
     async function fetchDocuments(path = "") {
       try {
         const url = path
-          ? `http://192.168.1.129:3001/list/0Trust/${encodeURIComponent(path)}`
-          : "http://192.168.1.129:3001/list/0Trust"
+          ? `http://localhost:3001/list/Rasmus/${encodeURIComponent(path)}`
+          : "http://localhost:3001/list/Rasmus"
 
         const res = await fetch(url)
         const text = await res.text()

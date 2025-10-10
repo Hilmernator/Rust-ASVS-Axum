@@ -17,7 +17,7 @@ export default function DocumentManager() {
       <div className="container mx-auto py-8 px-4">
         <header className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-[#0e5c36]">Document Manager</h1>
-          <UserBadge username="0Trust" />
+          <UserBadge username="Rasmus" />
         </header>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">

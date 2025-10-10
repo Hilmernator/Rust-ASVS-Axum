@@ -45,7 +45,7 @@ export function UploadView() {
     const encodedFileName = encodeURIComponent(file.name);
   
     try {
-      const response = await fetch(`http://192.168.1.129:3001/upload/0Trust/${encodedFileName}`, {
+      const response = await fetch(`http://localhost:3001/upload/Rasmus/${encodedFileName}`, {
         method: "POST",
         body: formData,
       });

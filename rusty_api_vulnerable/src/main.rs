@@ -38,7 +38,7 @@ async fn main() {
         .route("/create/:alias/*path", post(create_handler))
         .layer(cors); // <-- applicera CORS-lagret här
 
-    let listener = tokio::net::TcpListener::bind("192.168.1.129:3001").await.unwrap();
+    let listener = tokio::net::TcpListener::bind("localhost:3001").await.unwrap();
     axum::serve(listener, app.into_make_service())
         .await
         .unwrap();

@@ -23,7 +23,7 @@ export function ReadView({ selectedFile }: ReadViewProps) {
 
   const fetchFileContent = async (name: string) => {
     try {
-      const res = await fetch(`http://192.168.1.129:3001/get/0Trust/${encodeURIComponent(name)}`)
+      const res = await fetch(`http://localhost:3001/get/Rasmus/${encodeURIComponent(name)}`)
       if (!res.ok) throw new Error("File not found")
       const text = await res.text()
       setFileContent(text)
@@ -41,7 +41,7 @@ export function ReadView({ selectedFile }: ReadViewProps) {
 
   const handleDownload = () => {
     if (filename) {
-      const url = `http://192.168.1.129:3001/get/0Trust/${encodeURIComponent(filename)}`
+      const url = `http://localhost:3001/get/Rasmus/${encodeURIComponent(filename)}`
       window.open(url, "_blank")
     }
   }
