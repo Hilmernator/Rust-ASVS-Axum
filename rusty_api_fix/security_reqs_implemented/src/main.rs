@@ -24,8 +24,7 @@ async fn main() {
 
     // CORS Layer
     let cors = CorsLayer::new()
-        .allow_origin(Any) // Du kan byta till .allow_origin("http://localhost:3000".parse().unwrap()) för mer kontroll
-        .allow_methods(Any)
+        .allow_origin(Any) 
         .allow_headers(Any);
 
     let app = Router::new()
@@ -36,9 +35,9 @@ async fn main() {
         .route("/list/:alias/*path", get(list_handler))
         .route("/delete/:alias/*path", post(delete_handler))
         .route("/create/:alias/*path", post(create_handler))
-        .layer(cors); // <-- applicera CORS-lagret här
+        .layer(cors); 
 
-    let listener = tokio::net::TcpListener::bind("192.168.1.129:3001").await.unwrap();
+    let listener = tokio::net::TcpListener::bind("localhost:3001").await.unwrap();
     axum::serve(listener, app.into_make_service())
         .await
         .unwrap();
