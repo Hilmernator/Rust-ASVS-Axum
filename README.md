@@ -34,6 +34,9 @@ The following areas are intentionally out of scope to focus narrowly on path tra
 | Rate limiting / throttling               | Not implemented                                           |
 | Logging, monitoring, or audit trails     | Out of scope                                              |
 | Complete input validation                | Only alias/path are sanitized                             |
+| Fine-grained file access policies        | Out of scope – all files under /uploads are accessible    |
+| File-type or extension whitelisting      | Not implemented – demo focuses on path traversal.         |
+| Symlink and race-condition protections   | Simplified – not in scope for this demo.                  |
 
 ---
 
