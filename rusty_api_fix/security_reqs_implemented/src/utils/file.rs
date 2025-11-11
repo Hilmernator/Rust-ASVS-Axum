@@ -1,50 +1,57 @@
 use std::fs;
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf, Component};
 use regex::Regex;
+use urlencoding::decode;
 
-use std::path::Path;
+fn normalize_sub_path(raw: &str) -> String {
+    let decoded = decode(raw).unwrap_or_else(|_| raw.into());
+    let mut s = decoded.replace('\\', "/");
+    while s.starts_with('/') { s.remove(0); }  
+    while s.contains("//") { s = s.replace("//", "/"); }
+    s
+}
 
-pub fn secure_join_path(base: &Path, alias: &str , sub_path: &str) -> Option<PathBuf> {
-    println!("[secure_join_path] ▶️ alias='{}', sub_path='{}'", alias, sub_path);
+pub fn secure_join_path(base: &Path, alias: &str, sub_path: &str) -> Option<PathBuf> {
+    
+    let alias_re = Regex::new(r"^[A-Za-z0-9_-]{1,64}$").ok()?;
+    if !alias_re.is_match(alias) { return None; }
 
-    let valid_input = Regex::new(r"^[a-zA-Z0-9_\-/\.]+$").unwrap();
+    let sub_norm = normalize_sub_path(sub_path);
 
-    let alias_ok = valid_input.is_match(alias);
-    let sub_path_ok = sub_path.is_empty() || valid_input.is_match(sub_path);
-    println!("[secure_join_path] ✅ Regex match: alias_ok={}, sub_path_ok={}", alias_ok, sub_path_ok);
-
-    if !alias_ok || !sub_path_ok {
-        println!("⛔ Regex validation failed");
-        return None;
-    }
-
-    let forbidden = ["..", "%2e", "%2f", "%5c"];
-    for f in forbidden {
-        if alias.contains(f) {
-            println!("⛔ alias contains forbidden pattern: '{}'", f);
-            return None;
-        }
-        if sub_path.contains(f) {
-            println!("⛔ sub_path contains forbidden pattern: '{}'", f);
-            return None;
+    let sp = Path::new(&sub_norm);
+    if sp.is_absolute() { return None; }
+    for c in sp.components() {
+        match c {
+            Component::ParentDir | Component::RootDir | Component::Prefix(_) => return None,
+            _ => {}
         }
     }
 
-    let full_path = base.join(alias).join(sub_path);
-    println!("[secure_join_path] 🛠 Joined path: {:?}", full_path);
-
-    // För canonicalization: bara kontrollera att den FÖRÄLDERN ligger innanför base
-    let parent = full_path.parent()?;
-    let canon_parent = parent.canonicalize().ok()?;
     let base_canon = base.canonicalize().ok()?;
-    if canon_parent.starts_with(&base_canon) {
-        println!("✅ Parent path is secure");
-        Some(full_path)
+    let alias_root = base_canon.join(alias);
+    let alias_anchor = if alias_root.exists() {
+        let ac = alias_root.canonicalize().ok()?;
+        if !ac.starts_with(&base_canon) { return None; }
+        ac
     } else {
-        println!("⛔ Canonicalized parent escapes base dir");
-        None
+        alias_root
+    };
+
+    let full_path = if sub_norm.is_empty() { alias_anchor.clone() } else { alias_anchor.join(sp) };
+
+
+    if full_path.exists() {
+        if let Ok(fp_canon) = full_path.canonicalize() {
+            if !fp_canon.starts_with(&alias_anchor) { return None; }
+        }
+    } else if let Some(parent) = full_path.parent() {
+        if let Ok(pc) = parent.canonicalize() {
+            if !pc.starts_with(&alias_anchor) { return None; }
+        }
     }
+
+    Some(full_path)
 }
  
 
